@@ -1,0 +1,9 @@
+{
+  "name": "noela-contracts",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy:sepolia": "hardhat run scripts/deploy.ts --network baseSepolia",
+    "test": "hardhat test"
+  }
+}

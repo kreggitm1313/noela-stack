@@ -1,119 +1,47 @@
-# --- Python ---
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-pip-log.txt
-pip-delete-this-directory.txt
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.dmypy.json
-dmypy.json
-.pytype/
-.coverage
-.coverage.*
-htmlcov/
-.tox/
-.nox/
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.ipynb_checkpoints/
+# dependencies
+node_modules
+.pnp
+.pnp.js
 
-# Virtual environments
-.venv/
-venv/
-ENV/
-env/
-.env/
-.python-version
+# build
+.next
+out
+dist
+build
+coverage
 
-# --- Secrets & local config (CRITICAL for trading bots) ---
+# env & secrets
 .env
-.env.*
-!.env.example
+.env.local
+.env.*.local
 *.pem
-*.key
-secrets/
-credentials/
-**/api_keys.*
-**/secrets.*
-.secret
-config.local.yaml
-configs/local*.yaml
-configs/*secret*
 
-# Exchange / wallet / bot keys
-*.wallet
-*.keystore
-mnemonic*
-seed*.txt
+# hardhat / contracts
+contracts/cache
+contracts/artifacts
+contracts/typechain-types
+contracts/coverage
+contracts/coverage.json
 
-# --- IDE / OS ---
-.idea/
-.vscode/
+# debug / logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# IDE / OS
+.DS_Store
+.idea
+.vscode
 *.swp
 *.swo
-*~
-.DS_Store
 Thumbs.db
-.project
-.settings/
-*.code-workspace
 
-# --- Trading bot runtime data ---
-# Keep folder structure via .gitkeep; ignore generated payloads
-data/cache/**
-!data/cache/.gitkeep
-data/logs/**
-!data/logs/.gitkeep
-data/reports/**
-!data/reports/.gitkeep
-data/exports/**
-!data/exports/.gitkeep
+# typescript
+next-env.d.ts
+*.tsbuildinfo
 
-# Local decision dumps / trade journals
-*.jsonl
-!prompts/**/*.md
-
-# Backtest / research dumps at repo root
-/reports/
-/output/
-/tmp_backtest/
-
-# --- Jupyter / notebooks (optional local) ---
-notebooks/.ipynb_checkpoints/
-
-# --- Docker / infra local ---
-docker-compose.override.yml
-.docker/
-
-# --- Misc ---
-*.log
-logs/
-*.tmp
-*.bak
-*.orig
-.auto_push_last_commit
+# misc
+.turbo
+.vercel
+.cache

@@ -1,156 +1,226 @@
-# NOELA Stack
+# noela-stack
 
-**NOELA Sniper v2 + Multi-Agent Trading System**
+**Telegram Mini App** battle arena (PUBG-inspired shrinking zone) on **Base**, with **gasless Account Abstraction** wallets (thirdweb v5) and a **Grok-powered AI companion**.
 
-Monorepo Python untuk riset & paper trading: rule engine, confluence scoring, liquidity sweep, risk manager, multi-agent crew, Base meme filter, content tools, data feed, dan backtest.
+> MVP starter — clean monorepo, not production-audited.
 
-> ⚠️ Bukan financial advice. Trading crypto berisiko tinggi. Default executor = paper/dry-run.
+## Features
 
----
+| # | Feature | Status |
+|---|---------|--------|
+| 1 | Telegram login → gasless smart wallet | thirdweb `inAppWallet` + EIP-4337 |
+| 2 | Enter Arena (gasless) | `MatchResult.enterArena()` |
+| 3 | Phaser 3 arena | Move, shoot, zone every 30s, 4–6 AI bots |
+| 4 | Win → claim ERC-20 | `MatchResult.claimReward` + `/api/match` |
+| 5 | AI Companion chat | Grok / xAI via `/api/chat` |
 
-## Struktur proyek
+## Folder structure
 
-```text
+```
 noela-stack/
-├── auto_push.py          # helper git add → commit → push
-├── pyproject.toml        # package metadata & deps
-├── README.md
-├── .gitignore
-├── configs/              # rules.yaml, risk.yaml (non-secret)
-├── data/                 # runtime (cache/logs/reports) — di-ignore git
-│   ├── cache/
-│   ├── logs/
-│   ├── reports/
-│   └── exports/
-├── docs/                 # dokumentasi tambahan
-├── examples/             # skrip demo
-├── packages/             # source code utama
-│   ├── core/             # types, decision log, scoring
-│   ├── noela_v2/         # sniper: rules, confluence, liquidity, risk
-│   ├── multi_agent/      # Leader / Researcher / Executor / Risk Guardian
-│   ├── data_feed/        # Binance public + cache + features
-│   ├── backtest/         # engine, metrics, parameter sweep
-│   ├── base_meme/        # Base token safety scoring
-│   ├── brand_content/    # thread X, calendar, prompt library
-│   ├── agent_economy/    # hire/reward agents (experimental)
-│   └── noela_stack/      # CLI entrypoint
-├── prompts/              # prompt library (agents + brand)
-├── scripts/              # utilitas operasional
-└── tests/                # pytest
+├── app/                 # Next.js 15 App Router (lobby, arena, API)
+├── game/                # Phaser 3 (SafeZone, Player, Enemy, bullets)
+├── contracts/           # NoelaToken (ERC-20) + MatchResult
+├── bot/                 # Optional Telegram bot worker
+├── components/          # UI + Wallet + Claim + AICompanionChat
+├── lib/                 # thirdweb, telegram, grok, ABIs
+├── public/
+├── scripts/setup-git.sh
+├── package.json
+├── .env.example
+└── README.md
 ```
 
----
+## Tech stack
 
-## Setup cepat
+- **Next.js 15** + TypeScript + Tailwind + shadcn/ui-style components  
+- **Phaser 3** top-down arena  
+- **thirdweb SDK v5** Account Abstraction (gasless)  
+- **Base / Base Sepolia**  
+- **Solidity 0.8.24** simple ERC-20 + match claim  
+- **xAI Grok API** companion (OpenAI-compatible)
+
+## Quick start (local / Termux)
+
+### Requirements
+
+- Node.js **≥ 18.18** (Termux: `pkg install nodejs git`)
+- npm 10+
+- thirdweb account + Client ID  
+- (Optional) xAI API key, Telegram bot token, deployed contracts  
+
+### Install
 
 ```bash
+git clone git@github.com:kreggitm1313/noela-stack.git
 cd noela-stack
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+cp .env.example .env.local
+# edit .env.local — at minimum NEXT_PUBLIC_THIRDWEB_CLIENT_ID
+npm install
+npm run dev
 ```
 
-Atau tanpa install editable:
+Open [http://localhost:3000](http://localhost:3000).
+
+**Without contracts:** use *Skip on-chain (local play)* on the lobby to enter the Phaser arena.
+
+### Termux notes
 
 ```bash
-export PYTHONPATH=packages
-```
-
----
-
-## CLI utama
-
-```bash
-# Demo semua modul
-PYTHONPATH=packages python -m noela_stack.cli demo-all
-
-# Data feed + backtest
-PYTHONPATH=packages python -m noela_stack.cli fetch --symbol BTCUSDT --interval 15m --limit 500
-PYTHONPATH=packages python -m noela_stack.cli backtest --symbol BTCUSDT --interval 15m --limit 500
-
-# Parameter sweep
-PYTHONPATH=packages python -m noela_stack.cli sweep --symbol BTCUSDT --interval 15m --limit 1000
-```
-
----
-
-## Modul ringkas
-
-| Package | Fungsi |
-|---------|--------|
-| `noela_v2` | Sniper: confluence 0–100, liquidity sweep + fakeout, risk sizing |
-| `multi_agent` | Pipeline agent + decision log transparan |
-| `data_feed` | OHLCV Binance (public), cache CSV, fitur ATR/RSI/session |
-| `backtest` | Bar-walk backtest + grid search |
-| `base_meme` | Filter token Base → Safe to Ape / High Risk |
-| `brand_content` | Thread X, calendar, prompt PFP/banner |
-| `agent_economy` | Market job antar-agent (eksperimental) |
-
----
-
-## Auto push (git helper)
-
-Script `auto_push.py` menjalankan alur aman: **add → commit → push** (tanpa force-push).
-
-### Prasyarat (sekali saja)
-
-```bash
+pkg update && pkg install nodejs git openssh
+# if build tools needed:
+pkg install python make clang
 cd noela-stack
+npm install
+npm run dev -- -H 0.0.0.0
+```
+
+Use a tunnel (Cloudflare Tunnel / ngrok) so Telegram WebApp can load HTTPS.
+
+## Environment
+
+Copy `.env.example` → `.env.local`:
+
+| Variable | Purpose |
+|----------|---------|
+| `NEXT_PUBLIC_THIRDWEB_CLIENT_ID` | thirdweb dashboard client |
+| `NEXT_PUBLIC_GASLESS` | `true` = sponsor gas (AA) |
+| `NEXT_PUBLIC_NOELA_TOKEN_ADDRESS` | after deploy |
+| `NEXT_PUBLIC_MATCH_RESULT_ADDRESS` | after deploy |
+| `XAI_API_KEY` | Grok companion |
+| `TELEGRAM_BOT_TOKEN` | optional bot worker |
+| `MATCH_SIGNER_PRIVATE_KEY` | signs win claims |
+| `DEPLOYER_PRIVATE_KEY` | Hardhat deploy only |
+
+## Contracts
+
+```bash
+# from repo root (hardhat is a root devDependency)
+npm run contracts:compile
+# set DEPLOYER_PRIVATE_KEY + BASE_SEPOLIA_RPC_URL
+npm run contracts:deploy
+```
+
+Paste printed addresses into `.env.local`.
+
+### Flow
+
+1. Player AA wallet calls `enterArena()` (gasless).  
+2. Client match ends in Phaser → `POST /api/match` with `sign-win`.  
+3. Player calls `claimReward(matchId, amount, deadline, signature)` (gasless).  
+4. `MatchResult` mints `NOELA` ERC-20 to the player.
+
+> Align `/api/match` digest with `MatchResult.sol` (`abi.encode` + EIP-191) before mainnet. MVP returns a demo payload when signer/env is incomplete.
+
+## Phaser game
+
+- **WASD / arrows** move · **click / space** shoot  
+- **Safe zone** shrinks every **30s** (see `game/systems/SafeZone.ts`)  
+- **4–6 AI bots** aggro, strafe, shoot, flee storm (`game/entities/Enemy.ts`)  
+- Storm DPS outside the circle  
+
+## AI companion
+
+- UI: `components/AICompanionChat.tsx`  
+- API: `app/api/chat/route.ts` → `lib/grok.ts`  
+- Fallback tips if `XAI_API_KEY` is missing  
+- Designed to split into multi-agent roles later (scout / strategist / hype)
+
+## Telegram Mini App
+
+1. [@BotFather](https://t.me/BotFather) → create bot → **Menu Button** / **Web App** URL  
+2. Point URL to your **HTTPS** deploy (Vercel)  
+3. thirdweb: enable **Telegram** auth for in-app wallets  
+4. Optional: `npm run bot:dev` for chat companion + deep link  
+
+## Deploy on Vercel
+
+1. Import `kreggitm1313/noela-stack` in Vercel  
+2. Framework: **Next.js**  
+3. Add env vars from `.env.example` (never commit secrets)  
+4. Deploy → set Telegram WebApp URL to `https://<project>.vercel.app`  
+5. Enable thirdweb gas sponsorship for Base Sepolia / Base  
+
+```bash
+npx vercel
+```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Next.js dev server |
+| `npm run build` | Production build |
+| `npm run contracts:compile` | Hardhat compile |
+| `npm run contracts:deploy` | Deploy Base Sepolia |
+| `npm run bot:dev` | Telegram bot poller |
+| `npm run setup:git` | Configure git user + SSH remote |
+
+## Security
+
+- Never commit `.env` / private keys / PATs  
+- Prefer **SSH keys** for GitHub over Personal Access Tokens  
+- Contracts are **not audited** — testnet only until review  
+- Match signing must be server-authoritative before mainnet rewards  
+
+---
+
+## Git Setup
+
+Exact commands for **this** repository:
+
+**User email:** `regibluekill@gmail.com`  
+**Remote (SSH):** `git@github.com:kreggitm1313/noela-stack.git`
+
+### Recommended: SSH key (bukan PAT)
+
+```bash
+# 1) Identity
+git config user.email "regibluekill@gmail.com"
+git config user.name "noela"
+# optional global:
+# git config --global user.email "regibluekill@gmail.com"
+# git config --global user.name "noela"
+
+# 2) Init (skip if already a git repo)
 git init
-git remote add origin <URL_REPO_GITHUB_KAMU>
 git branch -M main
 
-# Commit pertama manual (opsional)
+# 3) Remote
+git remote add origin git@github.com:kreggitm1313/noela-stack.git
+# or if origin exists:
+# git remote set-url origin git@github.com:kreggitm1313/noela-stack.git
+
+# 4) First commit
 git add .
-git commit -m "chore: initial commit"
+git status
+git commit -m "feat: noela-stack Telegram Mini App arena MVP"
+
+# 5) Push
 git push -u origin main
 ```
 
-### Cara menjalankan
+### Helper script
 
 ```bash
-# Pesan commit otomatis (timestamp UTC)
-python auto_push.py
-
-# Pesan custom
-python auto_push.py -m "feat: improve risk manager"
-
-# Lihat aksi tanpa mengubah repo
-python auto_push.py --dry-run
-
-# Commit lokal saja, jangan push
-python auto_push.py --no-push -m "wip: experiment"
-
-# Minta konfirmasi sebelum push
-python auto_push.py --confirm -m "fix: confluence scoring"
+chmod +x scripts/setup-git.sh
+./scripts/setup-git.sh
+# then commit + push as above
 ```
 
-### Tips aman
-
-- Jangan commit file secret (`.env`, key, mnemonic) — sudah di `.gitignore`
-- Jangan pakai force push; script ini **sengaja** tidak mendukungnya
-- Review `git status` / `git diff` sebelum push penting
-
----
-
-## Tests
+### SSH key setup (recommended)
 
 ```bash
-PYTHONPATH=packages pytest -q
+ssh-keygen -t ed25519 -C "regibluekill@gmail.com"
+# add ~/.ssh/id_ed25519.pub at https://github.com/settings/keys
+ssh -T git@github.com
 ```
 
----
-
-## Konfigurasi
-
-- `configs/rules.yaml` — rule engine deklaratif  
-- `configs/risk.yaml` — equity, risk %, max daily loss, partials  
-- `prompts/` — system prompts agent  
-
-Jangan simpan API key di folder `configs/`. Pakai `.env` (di-ignore) atau secret manager.
+> **Jangan** menyimpan GitHub PAT di file repo, README, atau script.  
+> Jika PAT pernah ter-expose di chat/log, **revoke segera** di GitHub → Settings → Developer settings → Personal access tokens.
 
 ---
 
-## Disclaimer
+## License
 
-Proyek ini untuk **riset, edukasi, dan paper trading**. Tidak ada jaminan profit. Kamu bertanggung jawab penuh atas modal dan eksekusi live.
+MIT — build your arena.
