@@ -8,7 +8,7 @@ export function WalletConnect() {
   const account = useActiveAccount();
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <ConnectButton
         client={client}
         wallets={wallets}
@@ -24,15 +24,18 @@ export function WalletConnect() {
         }}
       />
       {account && (
-        <p className="text-center text-xs text-muted-foreground">
-          Smart wallet:{" "}
-          <span className="font-mono text-cyan-400">
-            {shortAddress(account.address)}
-          </span>
-          <span className="ml-2 rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-400">
-            AA gasless ready
-          </span>
-        </p>
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-cyan-500/10 to-cyan-500/5 p-3 border border-cyan-500/20">
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">Smart Wallet</p>
+            <p className="font-mono text-sm text-cyan-300">
+              {shortAddress(account.address)}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 whitespace-nowrap">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-xs font-medium text-emerald-300">AA Ready</span>
+          </div>
+        </div>
       )}
     </div>
   );

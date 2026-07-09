@@ -67,48 +67,50 @@ export function AICompanionChat() {
   }
 
   return (
-    <Card className="border-purple-500/20 bg-card/80 backdrop-blur">
+    <Card className="border-purple-500/20 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur shadow-glow-purple">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Bot className="h-5 w-5 text-purple-400" />
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-500/30 text-purple-300">
+            <Bot className="h-3.5 w-3.5" />
+          </div>
           NOELA Companion
-          <Sparkles className="h-4 w-4 text-amber-400" />
+          <Sparkles className="h-4 w-4 text-amber-400 animate-pulse" />
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-xs">
           Grok-powered strategy tips · multi-agent ready
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <ScrollArea className="h-56 rounded-lg border border-border/60 bg-background/50 p-3">
-          <div className="flex flex-col gap-2.5">
+        <ScrollArea className="h-56 rounded-lg border border-border/50 bg-background/30 p-3">
+          <div className="flex flex-col gap-3">
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`max-w-[90%] rounded-lg px-3 py-2 text-sm ${
+                className={`max-w-[90%] rounded-lg px-4 py-2.5 text-sm leading-relaxed animate-fadeIn ${
                   m.role === "user"
-                    ? "ml-auto bg-cyan-500/20 text-cyan-50"
-                    : "mr-auto bg-purple-500/15 text-foreground"
+                    ? "ml-auto bg-gradient-to-r from-cyan-500/30 to-cyan-500/20 text-cyan-50 border border-cyan-500/20"
+                    : "mr-auto bg-gradient-to-r from-purple-500/20 to-purple-500/10 text-foreground border border-purple-500/20"
                 }`}
               >
                 {m.content}
               </div>
             ))}
             {loading && (
-              <div className="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-3 w-3 animate-spin" /> NOELA thinking…
+              <div className="mr-auto flex items-center gap-2 text-xs text-muted-foreground animate-slideUp">
+                <Loader2 className="h-3 w-3 animate-spin text-purple-400" /> NOELA thinking…
               </div>
             )}
             <div ref={bottomRef} />
           </div>
         </ScrollArea>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {QUICK.map((q) => (
             <button
               key={q}
               type="button"
               onClick={() => send(q)}
-              className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[11px] text-muted-foreground hover:border-purple-400/40 hover:text-foreground"
+              className="rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1.5 text-xs text-muted-foreground hover:border-purple-400/60 hover:bg-purple-500/20 hover:text-purple-100 transition-all duration-200 hover:scale-105 active:scale-95"
             >
               {q}
             </button>
@@ -116,7 +118,7 @@ export function AICompanionChat() {
         </div>
 
         <form
-          className="flex gap-2"
+          className="flex gap-2 pt-1"
           onSubmit={(e) => {
             e.preventDefault();
             send(input);
@@ -127,8 +129,9 @@ export function AICompanionChat() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Tanya NOELA…"
             disabled={loading}
+            className="text-sm"
           />
-          <Button type="submit" size="icon" disabled={loading || !input.trim()}>
+          <Button type="submit" size="icon" variant="arena" disabled={loading || !input.trim()}>
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (

@@ -50,37 +50,44 @@ export function EnterArena() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Button
         variant="arena"
         size="lg"
-        className="w-full"
+        className="w-full gap-2"
         disabled={!account || isPending}
         onClick={handleEnter}
       >
         {isPending ? (
-          <Loader2 className="h-5 w-5 animate-spin" />
+          <>
+            <Loader2 className="h-5 w-5 animate-spin" />
+            Entering…
+          </>
         ) : (
-          <Swords className="h-5 w-5" />
+          <>
+            <Swords className="h-5 w-5" />
+            Enter Arena (gasless)
+          </>
         )}
-        Enter Arena (gasless)
       </Button>
 
       {!process.env.NEXT_PUBLIC_MATCH_RESULT_ADDRESS && (
         <button
           type="button"
-          className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+          className="text-xs text-muted-foreground/70 hover:text-muted-foreground underline-offset-2 hover:underline transition-colors"
           onClick={() => {
             setSkipOnchain(true);
             router.push("/arena");
           }}
         >
-          Skip on-chain (local play — contract belum di-deploy)
+          Skip on-chain (local play — contract not deployed)
         </button>
       )}
 
       {error && (
-        <p className="text-center text-xs text-destructive">{error}</p>
+        <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3">
+          <p className="text-xs text-destructive text-center">{error}</p>
+        </div>
       )}
     </div>
   );

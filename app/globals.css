@@ -37,6 +37,70 @@
   }
 }
 
+@layer components {
+  /* Glow effects */
+  .shadow-glow {
+    @apply shadow-lg shadow-cyan-500/20;
+  }
+
+  .shadow-glow-purple {
+    @apply shadow-lg shadow-purple-500/20;
+  }
+
+  .glow-border {
+    @apply border border-cyan-500/30;
+  }
+
+  .glow-border-purple {
+    @apply border border-purple-500/30;
+  }
+
+  /* Smooth animations */
+  @keyframes fadeIn {
+    from {
+      @apply opacity-0;
+    }
+    to {
+      @apply opacity-100;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      @apply -translate-y-4 opacity-0;
+    }
+    to {
+      @apply translate-y-0 opacity-100;
+    }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.1);
+    }
+    50% {
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.2);
+    }
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .animate-slideUp {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  .animate-pulseGlow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  /* Enhanced focus states */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:ring-offset-2 focus:ring-offset-background;
+  }
+}
+
 /* Phaser canvas */
 #noela-phaser canvas {
   display: block;

@@ -101,32 +101,60 @@ export function ClaimReward({ result }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
-      <div className="flex items-center gap-2 text-sm font-medium text-cyan-300">
-        <Gift className="h-4 w-4" />
-        Victory — claim ERC-20 reward
+    <div className="flex flex-col gap-3 rounded-xl border border-cyan-500/40 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 p-4 shadow-lg shadow-cyan-500/10 hover:border-cyan-500/60 hover:shadow-xl hover:shadow-cyan-500/15 transition-all duration-300 animate-slideUp">
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-300">
+          <Gift className="h-4 w-4" />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-cyan-200">Victory! 🎉</p>
+          <p className="text-xs text-muted-foreground">
+            Claim your ERC-20 reward gaslessly
+          </p>
+        </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Match {result.matchId.slice(0, 12)}… · {result.kills} kills
-      </p>
+      
+      <div className="space-y-1.5 rounded-lg bg-background/40 p-3">
+        <div className="flex justify-between items-center text-xs">
+          <span className="text-muted-foreground">Match ID</span>
+          <span className="font-mono text-cyan-300/70">{result.matchId.slice(0, 12)}…</span>
+        </div>
+        <div className="flex justify-between items-center text-xs">
+          <span className="text-muted-foreground">Kills</span>
+          <span className="font-semibold text-purple-300">{result.kills}</span>
+        </div>
+      </div>
+
       <Button
         variant="arena"
+        className="w-full"
         disabled={isPending || status === "ok"}
         onClick={handleClaim}
       >
         {isPending ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Claiming…
+          </>
         ) : status === "ok" ? (
-          <CheckCircle2 className="h-4 w-4" />
+          <>
+            <CheckCircle2 className="h-4 w-4" />
+            Claimed!
+          </>
         ) : (
-          <Gift className="h-4 w-4" />
+          <>
+            <Gift className="h-4 w-4" />
+            Claim Reward (gasless)
+          </>
         )}
-        {status === "ok" ? "Claimed" : "Claim Reward (gasless)"}
       </Button>
+      
       {message && (
         <p
-          className={`text-xs ${
-            status === "err" ? "text-destructive" : "text-emerald-400"
+          className={`text-xs text-center p-2 rounded-lg transition-all ${
+            status === "err" 
+              ? "text-destructive bg-destructive/10 border border-destructive/20" 
+              : "text-emerald-400 bg-emerald-500/10 border border-emerald-500/20"
           }`}
         >
           {message}
